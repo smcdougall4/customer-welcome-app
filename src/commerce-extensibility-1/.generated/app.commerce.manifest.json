@@ -1,0 +1,40 @@
+{
+  "eventing": {
+    "commerce": [
+      {
+        "events": [
+          {
+            "description": "A customer record was committed, the handler processes only new accounts.",
+            "fields": [
+              {
+                "name": "email"
+              },
+              {
+                "name": "created_at"
+              },
+              {
+                "name": "updated_at"
+              }
+            ],
+            "label": "Customer Saved",
+            "name": "observer.customer_save_commit_after",
+            "runtimeActions": [
+              "welcome-notifications/handle-customer-registered"
+            ]
+          }
+        ],
+        "provider": {
+          "description": "Receives committed customer saves for welcome notifications.",
+          "label": "Customer Welcome Events"
+        }
+      }
+    ]
+  },
+  "metadata": {
+    "description": "Reacts to new customer registrations and simulates notifying an external welcome service with the customer's email and creation timestamp.",
+    "displayName": "Customer Welcome Notifier",
+    "id": "customer-welcome-notifier",
+    "upgradeMode": "manual",
+    "version": "1.0.0"
+  }
+}
