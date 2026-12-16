@@ -2,3 +2,11 @@ node_modules/
 .env
 .aio
 dist/
+
+# Secrets and generated deployment data (never commit)
+.env.*
+!.env.template
+workspace.json
+*-workspace.json
+.aio/
+runtime-auth*
