@@ -1,0 +1,84 @@
+name: AIO App CI - PR
+
+# Two lanes. Fork PRs get only the credential-free lane. Same-repo PRs also get
+# a Stage test lane through the `stage` environment, which has no reviewer, so
+# PRs never wait for an approval. Nothing here deploys. Never pull_request_target.
+on: [pull_request]
+
+permissions:
+  contents: read
+
+jobs:
+  checks:
+    name: Credential-free checks
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Use Node.js 24
+        uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+      - name: npm ci
+        run: npm ci
+      - name: Unit tests
+        run: npm test
+      - name: Secret scan
+        uses: gitleaks/gitleaks-action@v2
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      - name: No local credential files tracked
+        run: |
+          if git ls-files | grep -E '(^|/)(\.env|\.aio|workspace[^/]*\.json)$'; then
+            echo "Credential file is tracked"; exit 1
+          fi
+
+  stage-test:
+    name: Stage test (trusted PRs only)
+    needs: checks
+    if: github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    environment: stage
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Use Node.js 24
+        uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+      - name: npm ci
+        run: npm ci
+      - name: Setup CLI
+        uses: adobe/aio-cli-setup-action@1.3.0
+        with:
+          os: ubuntu-latest
+          version: 11.x.x
+      - name: Auth
+        uses: adobe/aio-apps-action@4.1.0
+        with:
+          os: ubuntu-latest
+          command: oauth_sts
+          CLIENTID: ${{ secrets.CLIENTID }}
+          CLIENTSECRET: ${{ secrets.CLIENTSECRET }}
+          TECHNICALACCOUNTID: ${{ secrets.TECHNICALACCID }}
+          TECHNICALACCOUNTEMAIL: ${{ secrets.TECHNICALACCEMAIL }}
+          IMSORGID: ${{ secrets.IMSORGID }}
+          SCOPES: ${{ secrets.SCOPES }}
+      - name: Build
+        env:
+          AIO_RUNTIME_NAMESPACE: ${{ secrets.AIO_RUNTIME_NAMESPACE }}
+        uses: adobe/aio-apps-action@4.1.0
+        with:
+          os: ubuntu-latest
+          command: build
+      - name: Generated App Management artifacts match app.commerce.config
+        run: git diff --exit-code -- src
+      - name: Test
+        uses: adobe/aio-apps-action@4.1.0
+        with:
+          os: ubuntu-latest
+          command: test
