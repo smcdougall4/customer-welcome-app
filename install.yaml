@@ -2,3 +2,5 @@
 extensions:
   # This extension is required for app management. Do not remove.
   - extensionPointId: commerce/extensibility/1
+  # Admin UI SDK customer mass-action view (welcome delivery history).
+  - extensionPointId: commerce/backend-ui/2

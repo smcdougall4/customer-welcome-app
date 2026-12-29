@@ -17,10 +17,35 @@ export default {
             name: "observer.customer_save_commit_after",
             label: "Customer Saved",
             description: "A customer record was committed, the handler processes only new accounts.",
-            fields: [{ name: "email" }, { name: "created_at" }, { name: "updated_at" }],
+            fields: [{ name: "entity_id" }, { name: "email" }, { name: "created_at" }, { name: "updated_at" }],
             runtimeActions: ["welcome-notifications/handle-customer-registered"],
           },
         ],
+      },
+    ],
+  },
+  adminUi: {
+    customer: {
+      massActions: [
+        {
+          type: "view",
+          id: "welcome_delivery_history",
+          label: "Welcome delivery history",
+          title: "Welcome delivery history",
+          description: "Shows welcome delivery attempts for one selected customer.",
+          path: "#/delivery-history",
+          selectionLimit: 1,
+          aclProtected: true,
+        },
+      ],
+    },
+  },
+  installation: {
+    customInstallationSteps: [
+      {
+        name: "Create welcome delivery history storage",
+        description: "Creates the welcome-delivery-history collection and its indexes in App Builder Database Storage.",
+        script: "./scripts/setup-delivery-history.js",
       },
     ],
   },

@@ -64,5 +64,8 @@ runtimeManifest:
           runtime: nodejs:24
           inputs:
             AISENSE_WEBHOOK_CAPTURE_URL: $AISENSE_WEBHOOK_CAPTURE_URL
+            WELCOME_HISTORY_HMAC_KEY: $WELCOME_HISTORY_HMAC_KEY
           annotations:
             require-adobe-auth: false
+            # Opens welcome-delivery-history (App Builder Database Storage).
+            include-ims-credentials: true

@@ -1,5 +1,21 @@
+application:
+  hooks:
+    # No actions at application level; the full suite runs under commerce/extensibility/1 (npm test).
+    test: echo "application has no actions; see commerce/extensibility/1 and commerce/backend-ui/2"
+  runtimeManifest:
+    # App Builder Database Storage for welcome-delivery-history. Same region everywhere (also
+    # passed to libDb.init in src/commerce-extensibility-1/lib/delivery-history.js).
+    database:
+      auto-provision: true
+      region: amer
+    # Required by the app.config.yaml schema; all actions live in the extensions below.
+    packages: {}
 
 extensions:
   # This extension is required for app management. Do not remove.
   commerce/extensibility/1:
     $include: src/commerce-extensibility-1/ext.config.yaml
+
+  # Admin UI SDK: ACL-protected customer-grid view of welcome delivery history.
+  commerce/backend-ui/2:
+    $include: src/commerce-backend-ui-2/ext.config.yaml

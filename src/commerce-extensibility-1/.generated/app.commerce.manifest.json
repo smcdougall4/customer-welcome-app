@@ -1,4 +1,20 @@
 {
+  "adminUi": {
+    "customer": {
+      "massActions": [
+        {
+          "aclProtected": true,
+          "description": "Shows welcome delivery attempts for one selected customer.",
+          "id": "welcome_delivery_history",
+          "label": "Welcome delivery history",
+          "path": "#/delivery-history",
+          "selectionLimit": 1,
+          "title": "Welcome delivery history",
+          "type": "view"
+        }
+      ]
+    }
+  },
   "eventing": {
     "commerce": [
       {
@@ -6,6 +22,9 @@
           {
             "description": "A customer record was committed, the handler processes only new accounts.",
             "fields": [
+              {
+                "name": "entity_id"
+              },
               {
                 "name": "email"
               },
@@ -27,6 +46,15 @@
           "description": "Receives committed customer saves for welcome notifications.",
           "label": "Customer Welcome Events"
         }
+      }
+    ]
+  },
+  "installation": {
+    "customInstallationSteps": [
+      {
+        "description": "Creates the welcome-delivery-history collection and its indexes in App Builder Database Storage.",
+        "name": "Create welcome delivery history storage",
+        "script": "./scripts/setup-delivery-history.js"
       }
     ]
   },

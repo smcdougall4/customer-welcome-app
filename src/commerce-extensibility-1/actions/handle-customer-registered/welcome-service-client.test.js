@@ -61,3 +61,21 @@ test('reports update failure without retrying or logging PII', async () => {
   assert.equal(errors[0].status, 502);
   assert.ok(!JSON.stringify(errors).includes(email));
 });
+
+test('attaches a bounded failure category without changing the error message', async () => {
+  const timeoutError = Object.assign(new Error('aborted'), { name: 'TimeoutError' });
+  const cases = [
+    { url: 'http://insecure.example/capture', fetchImpl: async () => ({ ok: true }), category: 'configuration' },
+    { fetchImpl: async () => { throw timeoutError; }, category: 'timeout' },
+    { fetchImpl: async () => { throw new TypeError('fetch failed'); }, category: 'network' },
+    { fetchImpl: async () => ({ ok: false, status: 422 }), category: 'rejected' },
+    { fetchImpl: async () => ({ ok: true, json: async () => ({}) }), category: 'invalid_response' },
+  ];
+  for (const c of cases) {
+    await assert.rejects(notifyWelcome(email, created_at, c.url, c.fetchImpl, silentLogger), (error) => {
+      assert.equal(error.message, 'welcome_service_error');
+      assert.equal(error.category, c.category);
+      return true;
+    });
+  }
+});

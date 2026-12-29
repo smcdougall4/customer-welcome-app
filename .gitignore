@@ -10,3 +10,7 @@ workspace.json
 *-workspace.json
 .aio/
 runtime-auth*
+
+# Action URLs injected by aio app build / aio app dev
+src/**/web-src/src/config.json
+.parcel-cache/
