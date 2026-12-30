@@ -8,6 +8,21 @@ function httpsUrl(value) {
   return url.href;
 }
 
+/** Bounded failure category; never derived from an upstream body. */
+export function failureCategory(phase, error) {
+  if (phase === 'resolve_capture_url') return 'configuration';
+  if (phase === 'read_capture_response') return 'invalid_response';
+  if (typeof error?.status === 'number') return 'rejected';
+  if (error?.name === 'TimeoutError' || error?.name === 'AbortError') return 'timeout';
+  return 'network';
+}
+
+function serviceError(phase, error) {
+  const failure = new Error('welcome_service_error');
+  failure.category = failureCategory(phase, error);
+  return failure;
+}
+
 function reportFailure(logger, phase, error) {
   const status = typeof error?.status === 'number' ? error.status : undefined;
   logger.error(JSON.stringify({ operation: phase, status, errorType: error?.name || 'Error' }));
@@ -24,7 +39,7 @@ async function post(fetchImpl, url, options, phase, logger) {
     return response;
   } catch (error) {
     reportFailure(logger, phase, error);
-    throw new Error('welcome_service_error');
+    throw serviceError(phase, error);
   }
 }
 
@@ -35,7 +50,7 @@ export async function notifyWelcome(email, created_at, configuredUrl, fetchImpl 
     baseUrl = httpsUrl(configuredUrl?.trim() || DEFAULT_CAPTURE_URL);
   } catch (error) {
     reportFailure(logger, 'resolve_capture_url', error);
-    throw new Error('welcome_service_error');
+    throw serviceError('resolve_capture_url', error);
   }
 
   const session = await post(fetchImpl, baseUrl, {}, 'create_capture', logger);
@@ -49,7 +64,7 @@ export async function notifyWelcome(email, created_at, configuredUrl, fetchImpl 
     updateUrl = httpsUrl(updateUrl);
   } catch (error) {
     reportFailure(logger, 'read_capture_response', error);
-    throw new Error('welcome_service_error');
+    throw serviceError('read_capture_response', error);
   }
 
   await post(fetchImpl, updateUrl, {
