@@ -99,6 +99,9 @@ jobs:
           AIO_PROJECT_WORKSPACE_ID: ${{ secrets.AIO_PROJECT_WORKSPACE_ID }}
           AIO_PROJECT_WORKSPACE_NAME: ${{ secrets.AIO_PROJECT_WORKSPACE_NAME }}
           AIO_PROJECT_WORKSPACE_DETAILS_SERVICES: ${{ secrets.AIO_PROJECT_WORKSPACE_DETAILS_SERVICES }}
+          # App Management's post-app-deploy hook sends project.org.ims_org_id as x-gw-ims-org-id;
+          # aio config maps this variable to that key (double underscore = literal underscore).
+          AIO_PROJECT_ORG_IMS__ORG__ID: ${{ secrets.IMSORGID }}
         uses: adobe/aio-apps-action@4.1.0
         with:
           os: ubuntu-latest
