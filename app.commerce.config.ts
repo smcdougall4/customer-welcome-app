@@ -3,7 +3,7 @@ export default {
     id: "customer-welcome-notifier",
     displayName: "Customer Welcome Notifier",
     description: "Reacts to new customer registrations and simulates notifying an external welcome service with the customer's email and creation timestamp.",
-    version: "1.1.0",
+    version: "1.1.1",
   },
   eventing: {
     commerce: [
