@@ -4,7 +4,7 @@ import {
   HISTORY_COLLECTION, HISTORY_INDEXES, MAX_PAGE_SIZE, attemptId, claimAttempt, customerKey, decodeCursor, encodeCursor,
   ensureHistoryStorage, listAttempts, markDelivered, markFailed, parseEntityId, parseEventTime,
 } from './delivery-history.js';
-import { createFakeClient, createFakeCollection, TEST_HMAC_KEY } from '../../../test/fake-history.js';
+import { createFakeClient, createFakeCollection, TEST_HMAC_KEY } from '../../../spec/fake-history.js';
 
 const params = { WELCOME_HISTORY_HMAC_KEY: TEST_HMAC_KEY };
 const HEX = /^[0-9a-f]{64}$/;

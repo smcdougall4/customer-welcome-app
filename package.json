@@ -26,7 +26,7 @@
   },
   "description": "Reacts to new customer registrations and simulates notifying an external welcome service with the customer's email and creation timestamp.",
   "scripts": {
-    "test": "node --test \"src/**/*.test.js\" \"scripts/*.test.js\" \"test/*.test.js\"",
+    "test": "node --test \"src/**/*.test.js\" \"scripts/*.test.js\" \"spec/*.test.js\"",
     "typecheck:actions": "tsc --noEmit -p tsconfig.json",
     "typecheck": "npm run typecheck:actions && npm run typecheck:web-src",
     "postinstall": "npx aio-commerce-lib-app hooks postinstall",

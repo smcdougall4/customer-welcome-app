@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { main, validateRequest } from './index.js';
 import { customerKey, decodeCursor, MAX_PAGE_SIZE } from '../../../commerce-extensibility-1/lib/delivery-history.js';
-import { createFakeCollection, fakeOpener, TEST_HMAC_KEY } from '../../../../test/fake-history.js';
+import { createFakeCollection, fakeOpener, TEST_HMAC_KEY } from '../../../../spec/fake-history.js';
 
 const base = { WELCOME_HISTORY_HMAC_KEY: TEST_HMAC_KEY, __ow_method: 'get', __ow_headers: { authorization: 'Bearer redacted' } };
 

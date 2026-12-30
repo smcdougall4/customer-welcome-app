@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import step, { setupDeliveryHistory } from './setup-delivery-history.js';
-import { createFakeClient, createFakeCollection } from '../test/fake-history.js';
+import { createFakeClient, createFakeCollection } from '../spec/fake-history.js';
 
 test('installation step creates the collection and indexes, then closes the client', async () => {
   const collection = createFakeCollection();

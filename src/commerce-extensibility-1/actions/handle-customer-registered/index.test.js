@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { main } from './index.js';
 import { attemptId, customerKey } from '../../lib/delivery-history.js';
-import { createFakeCollection, fakeOpener, TEST_HMAC_KEY } from '../../../../test/fake-history.js';
+import { createFakeCollection, fakeOpener, TEST_HMAC_KEY } from '../../../../spec/fake-history.js';
 
 // Synthetic fixture: example.com is reserved; no real customer data.
 const value = { entity_id: '42', email: 'new@example.com', created_at: '2026-12-08 18:40:00', updated_at: '2026-12-08 18:40:00' };

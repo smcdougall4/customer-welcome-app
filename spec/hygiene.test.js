@@ -23,7 +23,7 @@ async function files(dir) {
 
 test('no real emails, tokens or raw event captures in the repository sources and fixtures', async () => {
   const offenders = [];
-  for (const path of [...await files(join(root, 'src')), ...await files(join(root, 'test')), ...await files(join(root, 'scripts'))]) {
+  for (const path of [...await files(join(root, 'src')), ...await files(join(root, 'spec')), ...await files(join(root, 'scripts'))]) {
     const text = await readFile(path, 'utf8');
     const rel = relative(root, path);
     for (const email of text.match(/[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}/g) ?? []) {
