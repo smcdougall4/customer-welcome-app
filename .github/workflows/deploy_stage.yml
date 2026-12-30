@@ -130,4 +130,6 @@ jobs:
         with:
           os: ubuntu-latest
           command: deploy
-          noPublish: true
+          # Publish the extension registration so Commerce's Admin UI SDK sees the
+          # backend-ui mass action (a local aio app deploy does this by default).
+          noPublish: false
