@@ -66,6 +66,27 @@ jobs:
           cache: npm
       - name: npm ci
         run: npm ci
+      - name: Commerce credentials for runtime actions
+        # Locally the pre-app-build hook copies these from the aio IMS context into .env.
+        # CI has no .env, so without this the deployed actions get empty Commerce credentials.
+        env:
+          CLIENTID: ${{ secrets.CLIENTID }}
+          CLIENTSECRET: ${{ secrets.CLIENTSECRET }}
+          TECHNICALACCID: ${{ secrets.TECHNICALACCID }}
+          TECHNICALACCEMAIL: ${{ secrets.TECHNICALACCEMAIL }}
+          IMSORGID: ${{ secrets.IMSORGID }}
+          SCOPES: ${{ secrets.SCOPES }}
+          HMAC_KEY: ${{ secrets.WELCOME_HISTORY_HMAC_KEY }}
+        run: |
+          {
+            echo "AIO_COMMERCE_AUTH_IMS_CLIENT_ID=$CLIENTID"
+            echo "AIO_COMMERCE_AUTH_IMS_CLIENT_SECRETS=$(jq -cn --arg s "$CLIENTSECRET" '[$s]')"
+            echo "AIO_COMMERCE_AUTH_IMS_TECHNICAL_ACCOUNT_ID=$TECHNICALACCID"
+            echo "AIO_COMMERCE_AUTH_IMS_TECHNICAL_ACCOUNT_EMAIL=$TECHNICALACCEMAIL"
+            echo "AIO_COMMERCE_AUTH_IMS_ORG_ID=$IMSORGID"
+            echo "AIO_COMMERCE_AUTH_IMS_SCOPES=$(jq -cn --arg s "$SCOPES" '$s|split(",")')"
+            echo "WELCOME_HISTORY_HMAC_KEY=$HMAC_KEY"
+          } >> "$GITHUB_ENV"
       - name: Setup CLI
         uses: adobe/aio-cli-setup-action@1.3.0
         with:
@@ -102,6 +123,9 @@ jobs:
           # App Management's post-app-deploy hook sends project.org.ims_org_id as x-gw-ims-org-id;
           # aio config maps this variable to that key (double underscore = literal underscore).
           AIO_PROJECT_ORG_IMS__ORG__ID: ${{ secrets.IMSORGID }}
+          AIO_PROJECT_ORG_NAME: ${{ vars.AIO_PROJECT_ORG_NAME }}
+          AIO_PROJECT_TITLE: ${{ vars.AIO_PROJECT_TITLE }}
+          AIO_PROJECT_WORKSPACE_TITLE: ${{ vars.AIO_PROJECT_WORKSPACE_TITLE }}
         uses: adobe/aio-apps-action@4.1.0
         with:
           os: ubuntu-latest
